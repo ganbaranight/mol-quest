@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MOL QUEST Ver.3.4</title>
+<title>MOL QUEST Ver.3.5</title>
 
 <style>
 *{box-sizing:border-box}
@@ -168,6 +168,11 @@ p{line-height:1.7}
   background:#344b93;
   color:#ffdc72;
   font-size:17px;
+}
+.key sub{
+  font-size:.7em;
+  vertical-align:sub;
+  line-height:0;
 }
 .key.tool{background:#3b4275}
 .key.clear{color:#ff9e9e}
@@ -350,7 +355,7 @@ p{line-height:1.7}
       onclick="showScreen('menu')">
       ▶ 冒険をはじめる
     </button>
-    <p class="muted">VERSION 3.4</p>
+    <p class="muted">VERSION 3.5</p>
   </div>
 </section>
 
@@ -552,8 +557,15 @@ p{line-height:1.7}
         onclick="insert('(')">(</button>
       <button class="key tool"
         onclick="insert(')')">)</button>
+
+      <!-- アボガドロ定数：大文字Aを下付き -->
+
       <button class="key special"
-        onclick="insert('6.0E23')">Nₐ</button>
+        onclick="insert('6.0E23')"
+        aria-label="アボガドロ定数">
+        N<sub>A</sub>
+      </button>
+
       <button class="key special"
         onclick="insert('22.4')">22.4</button>
 
@@ -608,7 +620,7 @@ p{line-height:1.7}
     <h2>つかう ていすう</h2>
 
     <div class="constant-row">
-      <span>アボガドロ定数 Nₐ</span>
+      <span>アボガドロ定数 N<sub>A</sub></span>
       <strong>6.0×10<sup>23</sup> /mol</strong>
     </div>
 
@@ -689,8 +701,9 @@ p{line-height:1.7}
         <text x="107" y="80">÷M →</text>
         <text x="107" y="116">← ×M</text>
 
-        <text x="233" y="80">×Nₐ →</text>
-        <text x="233" y="116">← ÷Nₐ</text>
+        <text x="233" y="80">×N<tspan baseline-shift="sub" font-size="8">A</tspan> →</text>
+
+        <text x="233" y="116">← ÷N<tspan baseline-shift="sub" font-size="8">A</tspan></text>
 
         <text x="230" y="168">↓ ×22.4</text>
         <text x="105" y="168">↑ ÷22.4</text>
@@ -775,11 +788,9 @@ const NA=6e23;
 const VM=22.4;
 const MAX_HP=60;
 
-// 制限時間：5分
-
 const TIME_LIMIT=5*60*1000;
 
-// 5分間チャレンジ専用の記録
+// 以前の記録を維持する
 
 const SAVE_KEY='molQuest34_5min';
 const OLD_SAVE_KEY='molQuest31';
@@ -1474,8 +1485,6 @@ function startBattle(l=1,t=false){
 
   loadQuestion();
 
-  // 5分間チャレンジ開始
-
   deadline=Date.now()+TIME_LIMIT;
 
   tick();
@@ -2011,8 +2020,6 @@ function compareFactors(actual,expected){
 
 function formulaOK(question,tree){
 
-  // 数値だけの入力は不可
-
   if(tree.op==='num'){
     return false;
   }
@@ -2020,8 +2027,6 @@ function formulaOK(question,tree){
   if(tree.op!=='*'&&tree.op!=='/'){
     return false;
   }
-
-  // 計算結果を確認
 
   if(!approx(
     calcNode(tree),
@@ -2119,8 +2124,6 @@ function checkAnswer(){
 
     return;
   }
-
-  // 正解
 
   locked=true;
 
@@ -2291,7 +2294,6 @@ function toggleHelp(mode){
 
 // ========================================
 // 記録保存
-// 旧バージョンから図鑑のみ引き継ぐ
 // ========================================
 
 function readStorage(key){
