@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MOL QUEST Ver.3.5</title>
+<title>MOL QUEST Ver.3.6</title>
 
 <style>
 *{box-sizing:border-box}
@@ -355,7 +355,7 @@ p{line-height:1.7}
       onclick="showScreen('menu')">
       ▶ 冒険をはじめる
     </button>
-    <p class="muted">VERSION 3.5</p>
+    <p class="muted">VERSION 3.6</p>
   </div>
 </section>
 
@@ -557,8 +557,6 @@ p{line-height:1.7}
         onclick="insert('(')">(</button>
       <button class="key tool"
         onclick="insert(')')">)</button>
-
-      <!-- アボガドロ定数：大文字Aを下付き -->
 
       <button class="key special"
         onclick="insert('6.0E23')"
@@ -790,7 +788,7 @@ const MAX_HP=60;
 
 const TIME_LIMIT=5*60*1000;
 
-// 以前の記録を維持する
+// 記録の保存先は変更しない
 
 const SAVE_KEY='molQuest34_5min';
 const OLD_SAVE_KEY='molQuest31';
@@ -1229,6 +1227,7 @@ function generate(){
 
   // ========================================
   // 問題文
+  // 全パターンで化学式を必ず表示
   // ========================================
 
   const substance=`${name} ${formula}`;
@@ -1236,9 +1235,7 @@ function generate(){
   const amount=pretty(start);
 
   const particleName=
-    particle==='原子'?
-      name+'原子':
-      name+'分子';
+    particle==='原子'?'原子':'分子';
 
   const ionLabel=
     `${ionName} ${ionFormula}`;
@@ -1254,7 +1251,8 @@ function generate(){
   }
 
   if(from==='p'){
-    subject=`${particleName} ${amount} 個`;
+    subject=
+      `${substance} の${particleName} ${amount} 個`;
   }
 
   if(from==='v'){
@@ -1313,6 +1311,12 @@ function generate(){
       `${subject} に含まれる${ionLabel}は何個か。`;
   }
 
+  // 化学式の表示漏れを防ぐ共通処理
+
+  if(!text.includes(substance)){
+    text=`${substance}：${text}`;
+  }
+
   // ========================================
   // ヒント
   // ========================================
@@ -1369,8 +1373,8 @@ function generate(){
 
   if(pair.includes('i')){
     hint+=
-      ` ${name} 1 mol に対して、`+
-      `${ionName}は${ionCount} mol 含まれるよ。`;
+      ` ${substance} 1 mol に対して、`+
+      `${ionLabel}は${ionCount} mol 含まれるよ。`;
   }
 
   // ========================================
@@ -1381,7 +1385,8 @@ function generate(){
 
   if(pair.includes('m')){
     explain+=
-      `モル質量：${pretty(molarExpr)} = ${M} g/mol。 `;
+      `${substance} のモル質量：`+
+      `${pretty(molarExpr)} = ${M} g/mol。 `;
   }
 
   if(pair.includes('a')){
@@ -1393,12 +1398,12 @@ function generate(){
   if(pair.includes('i')){
     explain+=
       `化学式 ${formula} より、`+
-      `${name}と${ionName}の物質量の比は`+
+      `${name}と${ionLabel}の物質量の比は`+
       `1：${ionCount}。 `;
   }
 
   explain+=
-    `${name}の物質量は ${n} mol。 `+
+    `${substance} の物質量は ${n} mol。 `+
     `${pretty(model)} = `+
     `${formatNumber(vals[to])} ${units[to]}`;
 
